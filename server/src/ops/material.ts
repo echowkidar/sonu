@@ -153,7 +153,7 @@ async function loadMr(db: Queryable, scope: Scope, id: string): Promise<{ mr: Mr
 }
 
 /** SQL for "MRs this user may see" (alias m). Adds params. */
-function visibleSql(scope: Scope, params: unknown[]): string {
+export function mrVisibleSql(scope: Scope, params: unknown[]): string {
   const u = scope.user;
   if (SEES_ALL.includes(u.role)) return 'TRUE';
   if (u.role === 'supervisor' || u.role === 'foreman') {
@@ -186,7 +186,7 @@ export async function canViewMrFile(db: Queryable, scope: Scope, ownerType: stri
 export async function materialRequestsFor(db: Queryable, scope: Scope, wrId: string) {
   if (scope.assignedOnly || !VIEW_ROLES.includes(scope.user.role)) return [];
   const params: unknown[] = [scope.contractorId, wrId];
-  const vis = visibleSql(scope, params);
+  const vis = mrVisibleSql(scope, params);
   const r = await db.query<{ id: string; mr_no: number; status: string; date_requested: string; lines: number; requested_by_name: string | null }>(
     `SELECT m.id, m.mr_no, m.status, m.date_requested, (SELECT count(*)::int FROM material_request_line l WHERE l.material_request_id = m.id) AS lines,
             ur.full_name AS requested_by_name
@@ -493,7 +493,7 @@ export default async function materialRoutes(app: FastifyInstance): Promise<void
     const { today } = await tzToday(scope.contractorId);
     const params: unknown[] = [scope.contractorId, today];
     const where = ['m.contractor_id = $1'];
-    where.push(visibleSql(scope, params));
+    where.push(mrVisibleSql(scope, params));
     const statuses = (q.status ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     if (statuses.length) {
       if (statuses.some((s) => !(MR_STATUSES as readonly string[]).includes(s))) throw badRequest('Unknown status.');
@@ -546,7 +546,7 @@ export default async function materialRoutes(app: FastifyInstance): Promise<void
     const scope = await scopeOf(app, request);
     const { tz, today } = await tzToday(scope.contractorId);
     const params: unknown[] = [scope.contractorId, today, today.slice(0, 7), tz];
-    const vis = visibleSql(scope, params);
+    const vis = mrVisibleSql(scope, params);
     const r = await app.db.query<Record<string, number>>(
       `SELECT count(*) FILTER (WHERE m.status = 'submitted')::int AS "new",
               count(*) FILTER (WHERE m.status = 'accepted')::int AS pending,

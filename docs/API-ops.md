@@ -105,3 +105,13 @@ Other places: `GET /work-requests/:code` -> `localPurchases[].claim` = `{ id, re
 - `runImport(app, { contractorId, buffer, fileName, listKey?, userId?, syncRunId? })` takes a file through the same import path a manual upload uses.
 - `runDeadlineSweep(app, contractorId?)` checks the deadlines. It runs every 15 minutes, but not when `NODE_ENV=test` or `SONU_DEADLINE_SWEEP=off`.
 - "Today" can be fixed: set `app.opsClock.today = 'YYYY-MM-DD'`, or the env `SONU_TODAY` (ignored in production).
+
+## Work request history and person dashboards
+
+| Route | Who | Returns |
+|---|---|---|
+| `GET /api/work-requests/:code/history` | any contractor user, within the usual work request scope | `progress` (process stages) and `entries` (every dated record, oldest first). Technicians get no RFE, material, LPO, money or petty cash records. |
+| `GET /api/people` | any contractor user | the people the caller may open, with open work request / job counts |
+| `GET /api/people/:id` (`me` = caller) | self; coordinator / manager / contractor admin: anyone of the company; supervisor / foreman: field staff reporting to them or sharing a work team | that person's work requests, jobs, material requests, LPOs, petty cash, local purchases, activity and team, limited to what the caller may see |
+
+Web pages: `/me`, `/people`, `/people/:id`; the history is on the work request page and the job page.

@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { useSession } from '@/lib/session';
-import { navForRole, tabsForRole, type NavItem } from '@/nav';
+import { canAccess, navForRole, tabsForRole, type NavItem } from '@/nav';
 import { OfflineBanner } from './OfflineBanner';
 import { InstallPrompt } from './InstallPrompt';
 import { ThemeToggle } from './ThemeToggle';
@@ -116,6 +116,7 @@ export function AppShell() {
             </Link>
           </Button>
           <ThemeToggle onToggle={toggle} />
+          {canAccess(user.role, '/me') && <Link to="/me" title="My dashboard" className="hidden max-w-44 truncate text-sm font-semibold hover:underline sm:block">{user.fullName}</Link>}
           <UserMenu user={user} />
         </header>
         <main className="min-w-0 flex-1 p-4 pb-24 md:p-6 md:pb-6">

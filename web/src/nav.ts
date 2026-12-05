@@ -3,7 +3,7 @@
  * Add a screen: add one entry here, one lazy route in App.tsx.
  */
 import {
-  LayoutDashboard, ClipboardList, Wrench, Users, FileUp, Bell, UserCircle, Building2, UserCog, Network,
+  LayoutDashboard, CircleUser, Contact, ClipboardList, Wrench, Users, FileUp, Bell, UserCircle, Building2, UserCog, Network,
   FileSpreadsheet, Receipt, Wallet, ShoppingCart, PackageSearch, Mail, MessageSquare, PlugZap, SlidersHorizontal, ListChecks, ScrollText, Briefcase,
   type LucideIcon,
 } from 'lucide-react';
@@ -25,6 +25,8 @@ export interface NavItem {
 const WORK_ROLES: Role[] = ['contractor_admin', 'manager', 'coordinator', 'purchasing', 'supervisor', 'foreman', 'technician'];
 
 export const NAV: readonly NavItem[] = [
+  // Every signed-in contractor user has a dashboard under their own name.
+  { id: 'me', label: 'My dashboard', to: '/me', icon: CircleUser, roles: WORK_ROLES, tab: 1.5, group: 'main' },
   { id: 'dashboard', label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard, roles: ['contractor_admin', 'manager', 'coordinator'], tab: 1, group: 'main' },
   { id: 'my-work', label: 'My work', to: '/my-work', icon: Briefcase, roles: ['supervisor'], tab: 1, group: 'main' },
   { id: 'my-jobs', label: 'My jobs', to: '/my-jobs', icon: Wrench, roles: ['technician', 'foreman'], tab: 1, group: 'main' },
@@ -34,6 +36,7 @@ export const NAV: readonly NavItem[] = [
   // Field staff see their own requests and those of their zone; the list opens with the "Mine" filter.
   { id: 'my-mrs', label: 'My MRs', to: '/procurement/mr?mine=1', icon: PackageSearch, roles: ['supervisor', 'foreman'], group: 'main' },
   { id: 'work-requests', label: 'Work requests', to: '/work-requests', icon: ClipboardList, roles: ['contractor_admin', 'manager', 'coordinator', 'purchasing', 'supervisor', 'foreman'], tab: 3, group: 'main' },
+  { id: 'people', label: 'People', to: '/people', icon: Contact, roles: ['contractor_admin', 'manager', 'coordinator', 'supervisor', 'foreman'], group: 'main' },
   { id: 'imports', label: 'Imports', to: '/imports', icon: FileUp, roles: ['contractor_admin', 'coordinator', 'manager'], tab: 3, group: 'main' },
   // Low priority (no tab): it sits under "More" on the phone so the tab bar keeps its four main places.
   { id: 'zero-rfe', label: '0 RFE report', to: '/zero-rfe', icon: Receipt, roles: ['supervisor', 'foreman', 'purchasing', 'coordinator', 'manager', 'contractor_admin'], group: 'main' },
@@ -56,6 +59,8 @@ export const NAV: readonly NavItem[] = [
 
 /** Routes that are not menu items but still need a role rule (detail pages). */
 const EXTRA_ACCESS: { prefix: string; roles: readonly Role[] }[] = [
+  // Person dashboards; the server decides whom each user may open.
+  { prefix: '/people/', roles: WORK_ROLES },
   // Procurement list, request form and request pages; the server decides which requests each person sees.
   { prefix: '/procurement/mr', roles: ['contractor_admin', 'manager', 'coordinator', 'purchasing', 'supervisor', 'foreman'] },
   // LPO pending / released lists (procurement dashboard); the server limits what each person sees.

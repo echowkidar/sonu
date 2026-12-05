@@ -35,6 +35,8 @@ const MrDetail = lazyPage(() => import('@/pages/MrDetailPage'));
 const PettyCashList = lazyPage(() => import('@/pages/PettyCashListPage'));
 const PettyCashNew = lazyPage(() => import('@/pages/PettyCashNewPage'));
 const PettyCashDetail = lazyPage(() => import('@/pages/PettyCashDetailPage'));
+const People = lazyPage(() => import('@/pages/PeoplePage'));
+const PersonPage = lazyPage(() => import('@/pages/PersonPage'));
 const Imports = lazyPage(() => import('@/pages/ImportsPage'));
 const Notifications = lazyPage(() => import('@/pages/NotificationsPage'));
 const Profile = lazyPage(() => import('@/pages/ProfilePage'));
@@ -87,6 +89,9 @@ export default function App() {
                   <Route element={<AppShell />}>
                     <Route index element={<HomeRedirect />} />
                     <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/me" element={<PersonPage />} />
+                    <Route path="/people" element={<People />} />
+                    <Route path="/people/:id" element={<PersonPage />} />
                     <Route path="/my-work" element={<MyWork />} />
                     <Route path="/work-requests" element={<WorkRequests />} />
                     <Route path="/work-requests/:code" element={<WorkRequestDetail />} />

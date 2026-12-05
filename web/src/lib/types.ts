@@ -141,6 +141,26 @@ export interface WrDetail extends WrView {
   rfeHistory?: RfeHistoryItem[];
 }
 
+export type HistoryCategory = 'request' | 'stage' | 'update' | 'job' | 'material' | 'rfe' | 'lpo' | 'permit' | 'money' | 'cash' | 'file' | 'deadline';
+export interface WrHistoryEntry { id: string; at: string; dateOnly: boolean; category: HistoryCategory; title: string; detail: string | null; by: string | null; byId: string | null; source: 'marafiq' | 'sonu'; link: string | null }
+export interface ProgressStep { key: string; label: string; state: 'done' | 'current' | 'upcoming'; note: string | null }
+export interface WrHistoryData { wrCode: string; today: string; currentStatus: string | null; progress: ProgressStep[]; entries: WrHistoryEntry[] }
+
+export interface PersonInfo { id: string; fullName: string; role: string; roleLabel: string; active: boolean; email: string; mobile: string | null; discipline: string | null; reportsTo: string | null; workTeams: string[] }
+export interface PeopleList { people: (PersonInfo & { openWorkRequests: number; breached: number; openJobs: number })[] }
+export interface PersonDashboard {
+  today: string; isMe: boolean; person: PersonInfo;
+  stats: { openWorkRequests: number; breached: number; dueThisWeek: number; openJobs: number; jobsDoneThisMonth: number; openMaterialRequests: number };
+  workRequests: { wrCode: string; buildingName: string | null; description: string; status: string | null; contractorStatus: string | null; tdStatus: 'Breached' | 'TD Valid' | 'No TD'; daysToBreach: number | null }[];
+  jobs: { id: string; status: 'assigned' | 'started' | 'done'; plannedDate: string | null; wrCode: string; buildingName: string | null; description: string; assignedBy: string | null }[];
+  materialRequests: { id: string; code: string; status: string; statusLabel: string; date: string; wrCode: string | null; as: 'requester' | 'procurement' }[];
+  lpos: { id: string; lpoNo: string; vendorName: string; amount: number | null; status: string; issueDate: string; wrCode: string }[];
+  pettyCash: { id: string; code: string; status: string; statusLabel: string; month: string; total: number }[];
+  purchases: { id: string; item: string; amount: number | null; date: string; wrCode: string }[];
+  activity: { id: string; type: string; at: string; wrCode: string }[];
+  team: PersonInfo[];
+}
+
 export interface Person { id: string; fullName: string; role: string; workTeams: string[] }
 export interface Meta {
   contractorStatuses: { name: string; side: string }[];

@@ -18,6 +18,8 @@ import zeroRfeRoutes from './zeroRfe.js';
 import materialRoutes from './material.js';
 import pettyCashRoutes from './pettyCash.js';
 import lpoRoutes from './lpo.js';
+import historyRoutes from './history.js';
+import peopleRoutes from './people.js';
 import { runDeadlineSweep } from './deadlines.js';
 
 export { runImport, type RunImportInput, type RunImportResult } from './imports.js';
@@ -35,6 +37,8 @@ async function opsPlugin(app: FastifyInstance): Promise<void> {
   await app.register(materialRoutes);
   await app.register(pettyCashRoutes);
   await app.register(lpoRoutes);
+  await app.register(historyRoutes);
+  await app.register(peopleRoutes);
 
   // Deadline sweep every 15 minutes; not in tests (they call runDeadlineSweep directly) and never started twice.
   if (app.config.nodeEnv !== 'test' && process.env.SONU_DEADLINE_SWEEP !== 'off') {

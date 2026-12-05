@@ -137,7 +137,7 @@ async function loadClaim(db: Queryable, scope: Scope, id: string): Promise<{ cla
   return { claim, access };
 }
 
-function visibleSql(scope: Scope, params: unknown[]): string {
+export function pettyVisibleSql(scope: Scope, params: unknown[]): string {
   const u = scope.user;
   if (SEES_ALL.includes(u.role)) return 'TRUE';
   if (u.role === 'supervisor') {
@@ -172,7 +172,7 @@ export async function canViewPettyFile(db: Queryable, scope: Scope, ownerType: s
 export async function pettyCashSummary(db: Queryable, scope: Scope, tz: string, month: string) {
   if (!VIEW_ROLES.includes(scope.user.role)) return null;
   const params: unknown[] = [scope.contractorId, month, tz];
-  const vis = visibleSql(scope, params);
+  const vis = pettyVisibleSql(scope, params);
   const r = await db.query<{ draft: number; pendingReview: number; pendingApproval: number; approved: number; rejected: number; approvedAmountThisMonth: number }>(
     `SELECT count(*) FILTER (WHERE c.status IN ('draft', 'returned'))::int AS draft,
             count(*) FILTER (WHERE c.status = 'submitted')::int AS "pendingReview",
@@ -709,7 +709,7 @@ export default async function pettyCashRoutes(app: FastifyInstance): Promise<voi
     const q = z.object({ status: z.string().max(200).optional(), month: month.optional(), mine: z.enum(['1', '0']).optional() }).parse(request.query);
     const params: unknown[] = [scope.contractorId];
     const where = ['c.contractor_id = $1'];
-    where.push(visibleSql(scope, params));
+    where.push(pettyVisibleSql(scope, params));
     const statuses = (q.status ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     if (statuses.length) {
       if (statuses.some((s) => !(PC_STATUSES as readonly string[]).includes(s))) throw badRequest('Unknown status.');

@@ -26,6 +26,8 @@ const MAX_DOCS = 5;
 
 /** Who may enter / change an LPO. */
 const PROC_ROLES: readonly Role[] = ['purchasing', 'coordinator', 'manager', 'contractor_admin'];
+/** True when this user may see LPOs (of work requests already in their scope). */
+export const seesLpo = (scope: Scope) => !scope.assignedOnly && VIEW_ROLES.includes(scope.user.role);
 /** Who may look (supervisors and foremen only for work requests in their scope). */
 const VIEW_ROLES: readonly Role[] = ['supervisor', 'foreman', ...PROC_ROLES];
 

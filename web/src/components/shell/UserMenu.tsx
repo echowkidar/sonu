@@ -1,4 +1,4 @@
-import { LogOut, UserCircle, Languages } from 'lucide-react';
+import { LayoutDashboard, LogOut, UserCircle, Languages } from 'lucide-react';
 import { Link } from 'react-router';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -24,6 +24,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
           <span className="block font-normal">{ROLE_LABELS[user.role]}{user.contractorName ? ` · ${user.contractorName}` : ''}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {user.role !== 'platform_admin' && <DropdownMenuItem asChild><Link to="/me"><LayoutDashboard /> My dashboard</Link></DropdownMenuItem>}
         <DropdownMenuItem asChild><Link to="/profile"><UserCircle /> Profile</Link></DropdownMenuItem>
         <DropdownMenuItem onSelect={() => setDir(dir === 'rtl' ? 'ltr' : 'rtl')}><Languages /> {dir === 'rtl' ? 'Left-to-right layout' : 'Right-to-left layout'}</DropdownMenuItem>
         <DropdownMenuSeparator />

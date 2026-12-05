@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { ShareWhatsApp } from '@/components/ShareWhatsApp';
 import { ErrorState } from '@/components/admin/kit';
 import { JobActions } from '@/components/ops/JobActions';
+import { WrHistory } from '@/components/ops/WrHistory';
 import { apiGet } from '@/lib/api';
 import { OPS } from '@/lib/endpoints';
 import { formatDateTime } from '@/lib/forms';
@@ -46,7 +47,7 @@ export function JobView({ job }: { job: JobDetail }) {
       <ShareWhatsApp text={text} size="lg" />
 
       <Card>
-        <CardHeader><CardTitle>History</CardTitle></CardHeader>
+        <CardHeader><CardTitle>Job updates</CardTitle></CardHeader>
         <CardContent>
           {job.updates.length === 0 ? <p className="text-sm text-muted-foreground">No updates yet.</p> : (
             <ol className="grid gap-4">
@@ -88,7 +89,7 @@ export default function MyJobDetailPage() {
       <Button asChild variant="ghost" size="sm" className="mb-2"><Link to={back.to}><ArrowLeft className="size-4" aria-hidden /> {back.label}</Link></Button>
       {q.isPending ? <div className="grid gap-3" aria-busy="true" aria-label="Loading"><Skeleton className="h-48" /><Skeleton className="h-14" /></div>
         : q.isError ? <ErrorState error={q.error} onRetry={() => void q.refetch()} />
-        : <JobView job={q.data} />}
+        : <div className="grid gap-4"><JobView job={q.data} /><WrHistory code={q.data.wr.code} /></div>}
     </div>
   );
 }

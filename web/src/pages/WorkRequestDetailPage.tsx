@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { DayCounter } from '@/components/DayCounter';
 import { StatusBadge } from '@/components/StatusBadge';
-import { Timeline, type TimelineItem } from '@/components/Timeline';
+import { WrHistory } from '@/components/ops/WrHistory';
 import { ShareWhatsApp } from '@/components/ShareWhatsApp';
 import { ErrorState } from '@/components/admin/kit';
 import { SonuPanel } from '@/components/ops/SonuPanel';
@@ -20,42 +20,9 @@ import { RfeLpoCard } from '@/components/ops/LpoCard';
 import { RfeEditor } from '@/components/ops/RfeEditor';
 import { apiGet } from '@/lib/api';
 import { OPS } from '@/lib/endpoints';
-import { formatDateTime } from '@/lib/forms';
 import { fmtDate, kpiTone, rfeTone, tdTone, useMeta } from '@/lib/ops';
 import { useSession } from '@/lib/session';
-import type { TimelineEvent, WrDetail } from '@/lib/types';
-
-const humanize = (t: string) => { const s = t.replace(/[._]/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
-
-function eventNote(e: TimelineEvent): string | null {
-  const p = e.payload ?? {};
-  const parts: string[] = [];
-  if (e.type === 'stage' && (p.from !== undefined || p.to !== undefined)) parts.push(`Stage ${String(p.from ?? '—')} → ${String(p.to ?? '—')}`);
-  if (typeof p.assignee === 'string') parts.push(`Assigned to ${p.assignee}`);
-  if (typeof p.note === 'string' && p.note) parts.push(p.note);
-  if (typeof p.text === 'string' && p.text) parts.push(p.text);
-  return parts.join(' · ') || null;
-}
-
-export function toTimelineItems(events: TimelineEvent[]): TimelineItem[] {
-  return [...events].reverse().map((e) => {
-    const sonu = e.source === 'sonu';
-    const note = eventNote(e);
-    return {
-      id: `${e.kind}-${e.id}`,
-      title: humanize(e.type),
-      at: formatDateTime(e.at),
-      state: 'done' as const,
-      note: (
-        <span className="flex flex-wrap items-center gap-2">
-          <Badge variant={sonu ? 'default' : 'neutral'} data-testid="event-source">{sonu ? 'SONU' : 'Marafiq'}</Badge>
-          {e.userName && <span>{e.userName}</span>}
-          {note && <span>{note}</span>}
-        </span>
-      ),
-    };
-  });
-}
+import type { WrDetail } from '@/lib/types';
 
 function Facts({ items }: { items: [string, React.ReactNode][] }) {
   return (
@@ -121,12 +88,7 @@ export function WrDetailView({ wr }: { wr: WrDetail }) {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="grid content-start gap-4 lg:col-span-2">
-          <Card>
-            <CardHeader><CardTitle>Timeline</CardTitle></CardHeader>
-            <CardContent>
-              {wr.timeline.length === 0 ? <p className="text-sm text-muted-foreground">No events yet.</p> : <Timeline items={toTimelineItems(wr.timeline)} />}
-            </CardContent>
-          </Card>
+          <WrHistory code={wr.wrCode} />
 
           {user && <LocalPurchasesCard wr={wr} role={role} userId={user.id} />}
 
@@ -141,7 +103,7 @@ export function WrDetailView({ wr }: { wr: WrDetail }) {
                 <ul className="grid gap-2">
                   {wr.assignments.map((a) => (
                     <li key={a.id} className="flex flex-wrap items-center gap-2 text-sm">
-                      <strong>{a.assigneeName}</strong><Badge variant="neutral">{a.status}</Badge>
+                      <Link to={`/people/${a.assigneeId}`} className="font-semibold hover:underline">{a.assigneeName}</Link><Badge variant="neutral">{a.status}</Badge>
                       {a.plannedDate && <span className="text-muted-foreground">planned {a.plannedDate}</span>}
                       {a.note && <span className="text-muted-foreground">— {a.note}</span>}
                     </li>
