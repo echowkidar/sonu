@@ -60,6 +60,8 @@ describe('ops: imports, work requests, dashboard, jobs, exports, deadlines', () 
   beforeAll(async () => {
     ctx = await makeTestApp();
     ctx.app.opsClock.today = TODAY;
+    // The wall clock too: month figures come from timestamps, which must fall in the same month as "today".
+    ctx.app.opsClock.now = () => new Date(`${TODAY}T09:00:00Z`);
     const platform = await setupPlatformAdmin(ctx);
     ({ admin: aAdmin, contractorId: aId } = await createContractorWithAdmin(platform, ctx, 'OPSA', 'admin.opsa@example.com'));
     ({ admin: bAdmin } = await createContractorWithAdmin(platform, ctx, 'OPSB', 'admin.opsb@example.com'));

@@ -242,10 +242,10 @@ export default async function zeroRfeRoutes(app: FastifyInstance): Promise<void>
     await withTx(app.db, async (c) => {
       await ensureInternal(c, scope.contractorId, w.id);
       await c.query(
-        `UPDATE wr_internal SET zero_rfe_at = now(), zero_rfe_by = $2, zero_rfe_amount = $3, zero_rfe_note = $4,
+        `UPDATE wr_internal SET zero_rfe_at = $6, zero_rfe_by = $2, zero_rfe_amount = $3, zero_rfe_note = $4,
                 criterion = 2, contractor_status = $5, status_source = 'manual', updated_by = $2, updated_at = now()
           WHERE work_request_id = $1`,
-        [w.id, user.id, amount, body.note || null, CONTRACTOR_STATUS_ON_CONVERT],
+        [w.id, user.id, amount, body.note || null, CONTRACTOR_STATUS_ON_CONVERT, app.opsClock.now()],
       );
       await sonuEvent(
         c, scope.contractorId, w.id, 'wr.zero_rfe',

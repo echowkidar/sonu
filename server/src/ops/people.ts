@@ -104,12 +104,12 @@ export default async function peopleRoutes(app: FastifyInstance): Promise<void> 
         contractorStatus: w.contractor_status, tdStatus: v.computed.tdStatus, daysToBreach: daysPast(v),
       }));
 
-    const jobs = (await app.db.query<{ id: string; status: string; planned: string | null; done_at: Date | null; wr_code: string; building_name: string | null; description: string | null; assigned_by: string | null }>(
-      `SELECT a.id, a.status, to_char(a.planned_date, 'YYYY-MM-DD') AS planned, a.done_at, w.wr_code, w.building_name, w.description, ub.full_name AS assigned_by
+    const jobs = (await app.db.query<{ id: string; status: string; planned: string | null; done_month: string | null; wr_code: string; building_name: string | null; description: string | null; assigned_by: string | null }>(
+      `SELECT a.id, a.status, to_char(a.planned_date, 'YYYY-MM-DD') AS planned, to_char(a.done_at AT TIME ZONE $4, 'YYYY-MM') AS done_month, w.wr_code, w.building_name, w.description, ub.full_name AS assigned_by
          FROM assignment a JOIN work_request w ON w.id = a.work_request_id LEFT JOIN app_user ub ON ub.id = a.assigned_by
         WHERE a.contractor_id = $1 AND a.assignee_id = $2 AND a.work_request_id = ANY($3::uuid[])
         ORDER BY (a.status = 'done'), a.planned_date NULLS LAST, a.created_at DESC`,
-      [cid, id, visibleIds],
+      [cid, id, visibleIds, ctx.timeZone],
     )).rows;
 
     let materialRequests: unknown[] = [];
@@ -173,7 +173,7 @@ export default async function peopleRoutes(app: FastifyInstance): Promise<void> 
         breached: open.filter((x) => x.v.computed.tdStatus === 'Breached').length,
         dueThisWeek: open.filter((x) => { const d = daysPast(x.v); return d !== null && d <= 0 && d >= -7; }).length,
         openJobs: jobs.filter((j) => j.status !== 'done').length,
-        jobsDoneThisMonth: jobs.filter((j) => j.done_at && j.done_at.toISOString().slice(0, 7) === month).length,
+        jobsDoneThisMonth: jobs.filter((j) => j.done_month === month).length,
         openMaterialRequests: (materialRequests as { status: string }[]).filter((m) => !['delivered', 'closed', 'rejected', 'cancelled'].includes(m.status)).length,
       },
       workRequests,
